@@ -185,11 +185,6 @@ namespace ecommerce_app.backend.web.Services.User
             return await _dbConnection.QueryFirstOrDefaultAsync<EmailConfirmationToken>(command);
         }
 
-        public async Task UpdateUserAsync(UserModel model, CancellationToken cancellationToken = default)
-        {
-            throw new NotImplementedException();
-        }
-
         public async Task ConfirmEmailStatusAsync(Guid userId, CancellationToken cancellationToken = default)
         {
             const string sql = @"
@@ -236,6 +231,35 @@ namespace ecommerce_app.backend.web.Services.User
 
             var command = new CommandDefinition(sql, new { UserId = userId }, cancellationToken: cancellationToken);
             return await _dbConnection.QueryFirstOrDefaultAsync<GetUserProfileResponse>(command);
+        }
+
+        public async Task UpdateUserProfileAsync(UpdateUserProfileRequest updateRequest, Guid userId, CancellationToken cancellationToken = default)
+        {
+            const string sql = @"
+                UPDATE user_info 
+                SET updated = @Updated,
+                    first_name = @FirstName,
+                    last_name = @LastName,
+                    age = @Age,
+                    birthdate = @Birthdate,
+                    city = @City,
+                    bio = @Bio
+                WHERE user_id = @UserId";
+
+            var parameters = new
+            {
+                UserId = userId,
+                Updated = _dateTimeProvider.UtcNow,
+                updateRequest.FirstName,
+                updateRequest.LastName,
+                updateRequest.Age,
+                updateRequest.Birthdate,
+                updateRequest.City,
+                updateRequest.Bio
+            };
+
+            var command = new CommandDefinition(sql, parameters, cancellationToken: cancellationToken);
+            await _dbConnection.ExecuteAsync(command);
         }
     }
 }

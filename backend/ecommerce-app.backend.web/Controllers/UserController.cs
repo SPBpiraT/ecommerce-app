@@ -42,5 +42,23 @@ namespace ecommerce_app.backend.web.Controllers
 
             return Ok(profile);
         }
+
+        [HttpPut]
+        [Route("profile")]
+        [ProducesResponseType(200)]
+        [ProducesResponseType(401)]
+        public async Task<IActionResult> UpdateProfile([FromBody] UpdateUserProfileRequest updateUserProfileRequest, CancellationToken cancellationToken = default)
+        {
+            var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+
+            if (userIdClaim == null || !Guid.TryParse(userIdClaim, out var userId))
+            {
+                return Unauthorized("User is not authorized or session has expired.");
+            }
+
+            await _userService.UpdateUserProfileAsync(updateUserProfileRequest, userId, cancellationToken);
+
+            return Ok();
+        }
     }
 }
