@@ -1,4 +1,5 @@
 import { createContext, useState, useContext } from 'react';
+import { logout as logoutApi } from '../services/authService';
 
 const AuthContext = createContext(null);
 
@@ -9,8 +10,14 @@ export function AuthProvider({ children }) {
     setUser(userData);
   };
 
-  const logoutUser = () => {
-    setUser(null);
+  const logoutUser = async () => {
+    try {
+      await logoutApi();
+    } catch (error) {
+      console.error('Logout request failed:', error);
+    } finally {
+      setUser(null);
+    }
   };
 
   return (

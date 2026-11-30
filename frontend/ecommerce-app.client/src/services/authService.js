@@ -23,3 +23,7 @@ export const confirmEmail = async (token) => {
   });
   return response.data;
 };
+
+export const logout = async () => {
+  await api.post('/auth/logout');
+};
