@@ -1,13 +1,32 @@
-import { useState } from 'react';
 import { Outlet, Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { useState, useRef, useEffect } from 'react';
 
 export default function MainLayout() {
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
   const navigate = useNavigate();
 
   // Auth
-  const { user } = useAuth();
+  const { user, logoutUser } = useAuth();
+  const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
+  const menuRef = useRef(null);
+
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (menuRef.current && !menuRef.current.contains(event.target)) {
+        setIsUserMenuOpen(false);
+      }
+    };
+
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
+
+  const handleLogout = async () => {
+    setIsUserMenuOpen(false);
+    await logoutUser();
+    navigate('/login');
+  };
 
   return (
     <div className="min-h-screen h-screen bg-slate-950 flex flex-col">
@@ -41,13 +60,35 @@ export default function MainLayout() {
           </button>
 
           {user ? (
-            <Link 
-              to="/profile" 
-              className="flex items-center gap-2 bg-slate-800 px-2 py-1.5 rounded-lg border border-slate-700 hover:bg-teal-400 hover:text-slate-950 text-slate-100 transition-colors"
-            >
-              <span className="w-2 h-2 bg-emerald-500 rounded-full"></span>
-              <span className="text-sm font-medium">{user.username}</span>
-            </Link>
+            <div className="relative" ref={menuRef}>
+              <button 
+                onClick={() => setIsUserMenuOpen(!isUserMenuOpen)}
+                className="flex items-center gap-2 bg-slate-800 px-2 py-1.5 rounded-lg border border-slate-700 hover:border-teal-500 hover:text-slate-500 text-slate-100 transition-colors"
+              >
+                <span className="w-1 h-1 bg-emerald-500 rounded-full"></span>
+                <span className="text-sm font-medium">{user.username}</span>
+                <span className="text-[8px] text-slate-400">▼</span>
+              </button>
+
+              {isUserMenuOpen && (
+                <div className="absolute right-0 mt-2 w-40 bg-slate-900 border border-slate-800 rounded-lg py-1">
+                  <Link 
+                    to="/profile" 
+                    onClick={() => setIsUserMenuOpen(false)}
+                    className="block px-4 py-2 text-sm text-slate-300 hover:bg-slate-800 hover:text-teal-400 transition-colors"
+                  >
+                    Personal Account
+                  </Link>
+                  <div className="border-t border-slate-800 my-1"></div>
+                  <button 
+                    onClick={handleLogout}
+                    className="w-full text-left px-4 py-2 text-sm text-red-400 hover:bg-slate-800 transition-colors"
+                  >
+                    Log Out
+                  </button>
+                </div>
+              )}
+            </div>
           ) : (
             <button 
               onClick={() => navigate('/login')}
