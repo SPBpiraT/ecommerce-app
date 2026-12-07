@@ -41,8 +41,8 @@ export default function MainLayout() {
             ☰
           </button>
           <Link to="/" className="text-xl font-bold tracking-wider text-teal-400">
-            <span className="px-2 hidden min-[280px]:inline">ECOMM</span>
-            <span className="px-2 min-[280px]:hidden">E</span>
+            <span className="px-3 hidden min-[287px]:inline">ECOMM</span>
+            <span className="px-3 min-[287px]:hidden">E</span>
           </Link>
         </div>
 
@@ -55,23 +55,40 @@ export default function MainLayout() {
         </div>
 
         <div className="flex items-center gap-6">
-          <button className="hidden min-[210px]:inline p-2 hover:bg-slate-800 rounded-lg text-slate-400 hover:text-slate-100 transition-colors relative">
+          <button className="hidden min-[217px]:inline p-2 hover:bg-slate-800 rounded-lg text-slate-400 hover:text-slate-100 transition-colors relative">
             🛒 <span className="absolute top-0 right-0 bg-teal-500 text-[10px] font-bold px-1.5 rounded-full">0</span>
           </button>
 
           {user ? (
             <div className="relative" ref={menuRef}>
-              <button 
+              <button
                 onClick={() => setIsUserMenuOpen(!isUserMenuOpen)}
-                className="flex items-center gap-2 bg-slate-800 px-2 py-1.5 rounded-lg border border-slate-700 hover:border-teal-500 hover:text-slate-500 text-slate-100 transition-colors"
+                className="w-10 h-10 rounded-full bg-slate-800 border border-slate-700 hover:border-teal-500 flex items-center justify-center transition-colors"
               >
-                <span className="w-1 h-1 bg-emerald-500 rounded-full"></span>
-                <span className="text-sm font-medium">{user.username}</span>
-                <span className="text-[8px] text-slate-400">▼</span>
+                {user.avatarUrl ? (
+                  <img 
+                    src={user.avatarUrl} 
+                    alt={user.username?.charAt(0)} 
+                    className="w-full h-full object-cover" 
+                  />
+                ) : (
+                  <span className="text-sm font-bold text-teal-400 uppercase">
+                    {user.username?.charAt(0)}
+                  </span>
+                )}
               </button>
 
               {isUserMenuOpen && (
                 <div className="absolute right-0 mt-2 w-40 bg-slate-900 border border-slate-800 rounded-lg py-1">
+
+                  <div className="px-4 py-2">
+                    <span className="block text-sm font-semibold text-slate-200 truncate">
+                      {user.username}
+                    </span>
+                  </div>
+
+                  <div className="border-t border-slate-800 my-1"></div>
+
                   <Link 
                     to="/profile" 
                     onClick={() => setIsUserMenuOpen(false)}
@@ -79,20 +96,23 @@ export default function MainLayout() {
                   >
                     Personal Account
                   </Link>
+
                   <div className="border-t border-slate-800 my-1"></div>
+
                   <button 
                     onClick={handleLogout}
                     className="w-full text-left px-4 py-2 text-sm text-red-400 hover:bg-slate-800 transition-colors"
                   >
                     Log Out
                   </button>
+
                 </div>
               )}
             </div>
           ) : (
             <button 
               onClick={() => navigate('/login')}
-              className="px-2 py-1.5 bg-teal-500 text-sm font-bold rounded-lg hover:bg-teal-400 hover:text-slate-100 transition-colors"
+              className="px-2 py-1.5 rounded-lg bg-slate-800 border border-slate-700 hover:border-teal-500 hover:text-slate-500 text-slate-100 transition-colors"
             >
               Login
             </button>
@@ -103,18 +123,18 @@ export default function MainLayout() {
 
       <div className="flex flex-1 h-[calc(100vh-4rem)]">
 
-        <aside className={`bg-slate-900 flex flex-col border-r border-slate-800 overflow-hidden ${isSidebarOpen ? 'w-64 min-w-13' : 'w-0'}`}>
+        <aside className={`bg-slate-900 flex flex-col border-r border-slate-800 overflow-hidden ${isSidebarOpen ? 'w-50 min-w-13' : 'w-0'}`}>
 
           <nav className="flex-1 p-4 space-y-2">
-            <Link to="/" className="flex gap-3 px-0 min-[380px]:px-3 py-2.5 rounded-lg hover:bg-slate-800 text-slate-300 hover:text-teal-400 transition-all">
+            <Link to="/" className="flex gap-3 px-1 py-2.5 rounded-lg hover:bg-slate-800 text-slate-300 hover:text-teal-400 transition-all">
               <span>🏠</span> 
               <span className="truncate">Main</span>
             </Link>
-            <Link to="/wall" className="flex gap-3 px-0 min-[380px]:px-3 py-2.5 rounded-lg hover:bg-slate-800 text-slate-300 hover:text-teal-400 transition-all">
+            <Link to="/wall" className="flex gap-3 px-1 py-2.5 rounded-lg hover:bg-slate-800 text-slate-300 hover:text-teal-400 transition-all">
               <span>📝</span> 
               <span className="truncate">Wall</span>
             </Link>
-            <Link to="/catalog" className="flex gap-3 px-0 min-[380px]:px-3 py-2.5 rounded-lg hover:bg-slate-800 text-slate-300 hover:text-teal-400 transition-all">
+            <Link to="/catalog" className="flex gap-3 px-1 py-2.5 rounded-lg hover:bg-slate-800 text-slate-300 hover:text-teal-400 transition-all">
               <span>📦</span> 
               <span className="truncate">Catalog</span>
             </Link>
