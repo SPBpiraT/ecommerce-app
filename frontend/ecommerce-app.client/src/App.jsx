@@ -6,6 +6,8 @@ import RegisterPage from './pages/auth/RegisterPage'
 import ConfirmEmailPage from './pages/auth/ConfirmEmailPage'
 import RegisterSuccessPage from './pages/auth/RegisterSuccessPage'
 import ProfilePage from './pages/profile/ProfilePage'
+import ProtectedRoute from './routes/ProtectedRoute';
+import GuestRoute from './routes/GuestRoute';
 
 const router = createBrowserRouter([
   {
@@ -18,11 +20,19 @@ const router = createBrowserRouter([
       },
       {
         path: '/login',
-        element: <LoginPage />,
+        element: (
+          <GuestRoute>
+            <LoginPage />
+          </GuestRoute>
+        ),
       },
       {
         path: '/register',
-        element: <RegisterPage />,
+        element: (
+          <GuestRoute>
+            <RegisterPage />
+          </GuestRoute>
+        ),
       },
       {
         path: '/confirm-email',
@@ -43,7 +53,11 @@ const router = createBrowserRouter([
       },
       {
         path: '/profile',
-        element: <ProfilePage />,
+        element: (
+          <ProtectedRoute>
+            <ProfilePage />
+          </ProtectedRoute>
+        ),
       }
     ]
   },
