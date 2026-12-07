@@ -1,5 +1,7 @@
 import { useState, useEffect } from 'react';
 import { getUserProfile, updateUserProfile } from '../../services/profileService';
+import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../../context/AuthContext';
 
 export default function ProfilePage() {
   const [isEditing, setIsEditing] = useState(false);
@@ -8,6 +10,14 @@ export default function ProfilePage() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
+
+  const navigate = useNavigate();
+  const { logoutUser } = useAuth();
+
+  const handleLogout = async () => {
+    await logoutUser();
+    navigate('/login');
+  };
 
   const toInputDate = (dateString) => {
     if (!dateString) return '';
@@ -281,6 +291,16 @@ export default function ProfilePage() {
         )}
         
       </form>
+
+      <div className="border-t border-slate-800 mt-6 pt-6 flex justify-end">
+        <button
+          type="button"
+          onClick={handleLogout}
+          className="px-6 py-2 bg-red-500/10 hover:bg-red-500/20 border border-red-500/50 text-red-400 text-sm font-bold rounded-lg transition-colors"
+        >
+          Log Out
+        </button>
+      </div>
 
     </div>
   );
