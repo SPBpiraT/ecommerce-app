@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { login } from '../../services/authService';
 import { useAuth } from '../../context/AuthContext';
+import { getUserProfile } from '../services/profileService';
 
 export default function LoginPage() {
   const [username, setUsername] = useState('');
@@ -18,8 +19,9 @@ export default function LoginPage() {
     setLoading(true);
 
     try {
-      const data = await login(username, password);
-      loginUser({ username: username }); 
+      await login(username, password);
+      const profileData = await getUserProfile();
+      loginUser(profileData);
       navigate('/wall');
     } catch (err) {
       setError(err.response?.data?.Message || 'Invalid username or password.');
