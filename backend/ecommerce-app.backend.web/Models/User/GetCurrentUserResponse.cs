@@ -1,9 +1,10 @@
-﻿namespace ecommerce_app.backend.web.Models.Auth
+﻿namespace ecommerce_app.backend.web.Models.User
 {
-    public class AuthResponse
+    public class GetCurrentUserResponse
     {
         public Guid UserId { get; set; }
         public string Username { get; set; }
         public string Role { get; set; }
+        public string? AvatarUrl { get; set; }
     }
 }

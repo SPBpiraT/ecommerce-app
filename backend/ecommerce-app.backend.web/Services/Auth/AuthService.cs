@@ -32,29 +32,24 @@ namespace ecommerce_app.backend.web.Services.Auth
             _dateTimeProvider = dateTimeProvider;
         }
 
-        public async Task<AuthResponse> AuthenticateAsync(AuthRequest request, CancellationToken cancellationToken = default)
+        public async Task<UserModel> AuthenticateAsync(AuthRequest request, CancellationToken cancellationToken = default)
         {
             var user = await _userService.GetByUsernameAsync(request.Username);
 
             if (user == null)
-                throw new AuthException();
+                throw new AuthException("Invalid username or password.");
 
             var isOk = BCryptNet.Verify(request.Password, user.PasswordHash, false, HashType.SHA256);
 
             if (!isOk)
-                throw new AuthException();
+                throw new AuthException("Invalid username or password.");
 
             if (!user.IsEmailConfirmed)
             {
                 throw new AuthException("Please confirm your email address before logging in.");
             }
 
-            return new AuthResponse
-            {
-                UserId = user.Id,
-                Username = user.Username,
-                Role = user.Role
-            };
+            return user;
         }
 
         public async Task<RegisterResponse> RegisterAsync(RegisterRequest request, CancellationToken cancellationToken = default)

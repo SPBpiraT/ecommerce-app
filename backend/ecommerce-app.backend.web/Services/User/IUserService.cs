@@ -15,5 +15,6 @@ namespace ecommerce_app.backend.web.Services.User
         Task DeleteConfirmationTokenAsync(Guid tokenId, CancellationToken cancellationToken = default);
         Task<GetUserProfileResponse?> GetUserProfileAsync(Guid userId, CancellationToken cancellationToken = default);
         Task UpdateUserProfileAsync(UpdateUserProfileRequest updateRequest, Guid userId, CancellationToken cancellationToken = default);
+        Task<GetCurrentUserResponse?> GetCurrentUserAsync(Guid userId, CancellationToken cancellationToken = default);
     }
 }

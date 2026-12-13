@@ -24,18 +24,18 @@ namespace ecommerce_app.backend.web.Controllers
 
         [HttpPost]
         [Route("authenticate")]
-        [ProducesResponseType(typeof(AuthResponse), 200)]
+        [ProducesResponseType(200)]
         [ProducesResponseType(400)]
         [ProducesResponseType(401)]
-        public async Task<IActionResult> Authenticate(AuthRequest model)
+        public async Task<IActionResult> Authenticate(AuthRequest request)
         {
-            var response = await _authService.AuthenticateAsync(model);
+            var userModel = await _authService.AuthenticateAsync(request);
 
             var claims = new List<Claim> 
             {
-                new Claim(ClaimTypes.NameIdentifier, response.UserId.ToString()),
-                new Claim(ClaimTypes.Name, response.Username),
-                new Claim(ClaimTypes.Role, response.Role)
+                new Claim(ClaimTypes.NameIdentifier, userModel.Id.ToString()),
+                new Claim(ClaimTypes.Name, userModel.Username),
+                new Claim(ClaimTypes.Role, userModel.Role)
             };
 
             var claimsIdentity = new ClaimsIdentity(
@@ -46,7 +46,7 @@ namespace ecommerce_app.backend.web.Controllers
                 CookieAuthenticationDefaults.AuthenticationScheme, 
                 new ClaimsPrincipal(claimsIdentity));
 
-            return Ok(response);
+            return Ok();
         }
 
         [HttpPost]
