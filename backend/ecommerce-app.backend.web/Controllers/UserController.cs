@@ -60,5 +60,29 @@ namespace ecommerce_app.backend.web.Controllers
 
             return Ok();
         }
+
+        [HttpGet]
+        [Route("me")]
+        [ProducesResponseType(typeof(GetCurrentUserResponse), 200)]
+        [ProducesResponseType(401)]
+        [ProducesResponseType(404)]
+        public async Task<IActionResult> GetCurrentUser(CancellationToken cancellationToken = default)
+        {
+            var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+
+            if (userIdClaim == null || !Guid.TryParse(userIdClaim, out var userId))
+            {
+                return Unauthorized("User is not authorized or session has expired.");
+            }
+
+            var currentUser = await _userService.GetCurrentUserAsync(userId, cancellationToken);
+
+            if (currentUser == null)
+            {
+                return NotFound("User not found.");
+            }
+
+            return Ok(currentUser);
+        }
     }
 }

@@ -261,5 +261,21 @@ namespace ecommerce_app.backend.web.Services.User
             var command = new CommandDefinition(sql, parameters, cancellationToken: cancellationToken);
             await _dbConnection.ExecuteAsync(command);
         }
+
+        public async Task<GetCurrentUserResponse?> GetCurrentUserAsync(Guid userId, CancellationToken cancellationToken = default)
+        {
+            const string sql = @"
+                SELECT 
+                    u.id AS userid,
+                    u.username,
+                    u.role,
+                    ui.avatar_url AS avatarurl
+                FROM users u
+                LEFT JOIN user_info ui ON u.id = ui.user_id
+                WHERE u.id = @UserId;";
+
+            var command = new CommandDefinition(sql, new { UserId = userId }, cancellationToken: cancellationToken);
+            return await _dbConnection.QueryFirstOrDefaultAsync<GetCurrentUserResponse>(command);
+        }
     }
 }
