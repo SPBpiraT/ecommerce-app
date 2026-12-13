@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
-import { getUserProfile, updateUserProfile } from '../../services/profileService';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
+import { getUserProfile, updateUserProfile } from '../../services/userService';
 
 export default function ProfilePage() {
   const [isEditing, setIsEditing] = useState(false);

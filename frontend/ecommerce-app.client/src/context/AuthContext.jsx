@@ -1,6 +1,6 @@
 import { createContext, useState, useEffect, useContext } from 'react';
 import { logout as logoutApi } from '../services/authService';
-import { getUserProfile } from '../services/profileService';
+import { getCurrentUser } from '../services/userService';
 
 const AuthContext = createContext(null);
 
@@ -11,8 +11,8 @@ export function AuthProvider({ children }) {
   useEffect(() => {
     const checkSession = async () => {
       try {
-        const profileData = await getUserProfile();
-        setUser(profileData);
+        const currentUserData = await getCurrentUser();
+        setUser(currentUserData);
       } catch {
         setUser(null);
       } finally {
