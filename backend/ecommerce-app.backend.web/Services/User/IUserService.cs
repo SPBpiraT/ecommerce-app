@@ -16,5 +16,6 @@ namespace ecommerce_app.backend.web.Services.User
         Task<GetUserProfileResponse?> GetUserProfileAsync(Guid userId, CancellationToken cancellationToken = default);
         Task UpdateUserProfileAsync(UpdateUserProfileRequest updateRequest, Guid userId, CancellationToken cancellationToken = default);
         Task<GetCurrentUserResponse?> GetCurrentUserAsync(Guid userId, CancellationToken cancellationToken = default);
+        Task<string> UpdateAvatarAsync(IFormFile file, Guid userId, CancellationToken cancellationToken = default);
     }
 }
