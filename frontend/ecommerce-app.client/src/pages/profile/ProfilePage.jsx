@@ -1,7 +1,7 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
-import { getUserProfile, updateUserProfile } from '../../services/userService';
+import { getUserProfile, updateUserProfile, uploadAvatar, getAvatarUrl } from '../../services/userService';
 
 export default function ProfilePage() {
   const [isEditing, setIsEditing] = useState(false);
@@ -10,9 +10,13 @@ export default function ProfilePage() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
+  const [uploadingAvatar, setUploadingAvatar] = useState(false);
 
   const navigate = useNavigate();
-  const { logoutUser } = useAuth();
+
+  const fileInputRef = useRef(null);
+
+  const { logoutUser, updateUser } = useAuth();
 
   const handleLogout = async () => {
     await logoutUser();
@@ -95,6 +99,36 @@ export default function ProfilePage() {
     }
   };
 
+  const handleAvatarChange = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    const allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
+    if (!allowedTypes.includes(file.type)) {
+      setError('Invalid file format. Only JPG, PNG, and WEBP are allowed.');
+      return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      setError('File size exceeds 5 MB limit.');
+      return;
+    }
+
+    setUploadingAvatar(true);
+    setError('');
+
+    try {
+      const data = await uploadAvatar(file);
+      setProfile((prev) => ({ ...prev, avatarUrl: data.avatarUrl }));
+      updateUser({ avatarUrl: data.avatarUrl });
+    } catch (err) {
+      setError(err.response?.data?.Message || 'Failed to upload avatar.');
+    } finally {
+      setUploadingAvatar(false);
+      e.target.value = '';
+    }
+  };
+
   if (loading) {
     return (
       <div className="my-12 text-center">
@@ -134,18 +168,39 @@ export default function ProfilePage() {
 
       <div className="py-6 flex flex-col md:flex-row gap-6 items-center">
 
-        {profile?.avatarUrl ? (
-          <img 
-            src={profile.avatarUrl} 
-            alt="Avatar" 
-            className="w-24 h-24 rounded-full object-cover border-2 border-slate-700"
-          />
-        ) : (
-          <div className="w-24 h-24 bg-slate-950 border-2 border-dashed border-slate-800 rounded-full flex flex-col items-center justify-center text-slate-500">
-            <span className="text-2xl">👤</span>
-            <span className="text-[10px] mt-1 font-semibold uppercase text-slate-600">No Image</span>
+        <div 
+          onClick={() => !uploadingAvatar && fileInputRef.current?.click()}
+          className="relative group w-24 h-24 rounded-full cursor-pointer"
+        >
+          {profile?.avatarUrl ? (
+            <img 
+              src={getAvatarUrl(profile.avatarUrl)} 
+              alt="" 
+              className="w-full h-full rounded-full border-2 border-slate-700"
+            />
+          ) : (
+            <div className="w-full h-full bg-slate-950 border-2 border-dashed border-slate-800 rounded-full flex flex-col items-center justify-center text-slate-500">
+              <span className="text-2xl">👤</span>
+              <span className="text-[10px] mt-1 font-semibold uppercase text-slate-600">No Image</span>
+            </div>
+          )}
+
+          <div className={`absolute inset-0 bg-slate-950/75 rounded-full flex items-center justify-center transition-opacity ${uploadingAvatar ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'}`}>
+            {uploadingAvatar ? (
+              <div className="w-6 h-6 border-2 border-teal-500 border-t-transparent rounded-full animate-spin"></div>
+            ) : (
+              <span className="text-2xl">📷</span>
+            )}
           </div>
-        )}
+
+          <input 
+            type="file" 
+            ref={fileInputRef}
+            onChange={handleAvatarChange}
+            accept="image/jpeg,image/png,image/webp"
+            className="hidden"
+          />
+        </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 flex-1 w-full">
           <div className="space-y-1 bg-slate-950/40 border border-slate-800/60 p-4 rounded-lg">
