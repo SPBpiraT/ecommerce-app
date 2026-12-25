@@ -19,6 +19,13 @@ namespace ecommerce_app.backend.web.Middlewares
             {
                 await _next(context);
             }
+            catch (ArgumentException argex)
+            {
+                _logger.LogError(argex, "Argument exception");
+
+                context.Response.StatusCode = 400;
+                await context.Response.WriteAsJsonAsync(new { Message = argex.Message, StackTrace = argex.StackTrace });
+            }
             catch (AccessDeniedException ade)
             {
                 context.Response.StatusCode = 403;

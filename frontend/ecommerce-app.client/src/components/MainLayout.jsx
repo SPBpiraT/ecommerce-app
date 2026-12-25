@@ -1,6 +1,7 @@
 import { Outlet, Link, useNavigate } from 'react-router-dom';
-import { useAuth } from '../context/AuthContext';
 import { useState, useRef, useEffect } from 'react';
+import { useAuth } from '../context/AuthContext';
+import { getAvatarUrl } from '../services/userService';
 
 export default function MainLayout() {
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
@@ -67,9 +68,9 @@ export default function MainLayout() {
               >
                 {user.avatarUrl ? (
                   <img 
-                    src={user.avatarUrl} 
-                    alt={user.username?.charAt(0)} 
-                    className="w-full h-full object-cover" 
+                    src={getAvatarUrl(user.avatarUrl)} 
+                    alt=""
+                    className="w-full h-full object-cover rounded-full"
                   />
                 ) : (
                   <span className="text-sm font-bold text-teal-400 uppercase">

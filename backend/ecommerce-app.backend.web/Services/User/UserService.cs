@@ -15,15 +15,18 @@ namespace ecommerce_app.backend.web.Services.User
         private readonly ILogger<UserService> _logger;
         private readonly IDbConnection _dbConnection;
         private readonly IDateTimeProvider _dateTimeProvider;
+        private readonly IWebHostEnvironment _env;
 
         public UserService(
             ILogger<UserService> logger,
             IDbConnection dbConnection,
-            IDateTimeProvider dateTimeProvider)
+            IDateTimeProvider dateTimeProvider,
+            IWebHostEnvironment env)
         {
             _logger = logger;
             _dbConnection = dbConnection;
             _dateTimeProvider = dateTimeProvider;
+            _env = env;
         }
 
         public async Task<UserModel?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default)
@@ -276,6 +279,57 @@ namespace ecommerce_app.backend.web.Services.User
 
             var command = new CommandDefinition(sql, new { UserId = userId }, cancellationToken: cancellationToken);
             return await _dbConnection.QueryFirstOrDefaultAsync<GetCurrentUserResponse>(command);
+        }
+
+        public async Task<string> UpdateAvatarAsync(IFormFile file, Guid userId, CancellationToken cancellationToken = default)
+        {
+            if (file == null || file.Length == 0)
+                throw new ArgumentException("File is empty.");
+
+            if (file.Length > 5 * 1024 * 1024)
+                throw new ArgumentException("File size exceeds 5 MB limit.");
+
+            var allowedExtensions = new[] { ".jpg", ".jpeg", ".png", ".webp" };
+            var extension = Path.GetExtension(file.FileName).ToLowerInvariant();
+            if (!allowedExtensions.Contains(extension))
+                throw new ArgumentException("Invalid file format. Only JPG, PNG, and WEBP are allowed.");
+
+            const string getOldAvatarSql = "SELECT avatar_url FROM user_info WHERE user_id = @UserId;";
+            var oldAvatarUrl = await _dbConnection.QueryFirstOrDefaultAsync<string?>(
+                new CommandDefinition(getOldAvatarSql, new { UserId = userId }, cancellationToken: cancellationToken));
+
+            var webRootPath = _env.WebRootPath ?? Path.Combine(Directory.GetCurrentDirectory(), "wwwroot");
+            var avatarsFolder = Path.Combine(webRootPath, "avatars");
+            Directory.CreateDirectory(avatarsFolder);
+
+            var fileName = $"{Guid.NewGuid()}{extension}";
+            var filePath = Path.Combine(avatarsFolder, fileName);
+
+            using (var stream = new FileStream(filePath, FileMode.Create))
+            {
+                await file.CopyToAsync(stream, cancellationToken);
+            }
+
+            var newAvatarUrl = $"/avatars/{fileName}";
+
+            const string updateSql = @"
+                UPDATE user_info 
+                SET avatar_url = @AvatarUrl, updated = @Updated 
+                WHERE user_id = @UserId;";
+
+            var parameters = new { AvatarUrl = newAvatarUrl, Updated = _dateTimeProvider.UtcNow, UserId = userId };
+            await _dbConnection.ExecuteAsync(new CommandDefinition(updateSql, parameters, cancellationToken: cancellationToken));
+
+            if (!string.IsNullOrEmpty(oldAvatarUrl))
+            {
+                var oldFilePath = Path.Combine(webRootPath, oldAvatarUrl.TrimStart('/'));
+                if (File.Exists(oldFilePath))
+                {
+                    File.Delete(oldFilePath);
+                }
+            }
+
+            return newAvatarUrl;
         }
     }
 }

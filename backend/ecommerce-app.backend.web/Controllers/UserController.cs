@@ -84,5 +84,23 @@ namespace ecommerce_app.backend.web.Controllers
 
             return Ok(currentUser);
         }
+
+        [HttpPost]
+        [Route("avatar")]
+        [ProducesResponseType(typeof(UpdateAvatarResponse), 200)]
+        [ProducesResponseType(400)]
+        [ProducesResponseType(401)]
+        public async Task<IActionResult> UpdateAvatar(IFormFile file, CancellationToken cancellationToken = default)
+        {
+            var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            if (userIdClaim == null || !Guid.TryParse(userIdClaim, out var userId))
+            {
+                return Unauthorized("User is not authorized or session has expired.");
+            }
+
+            var avatarUrl = await _userService.UpdateAvatarAsync(file, userId, cancellationToken);
+
+            return Ok(new UpdateAvatarResponse { AvatarUrl = avatarUrl });
+        }
     }
 }
